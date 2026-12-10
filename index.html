@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS Curriculum Knowledge Topology & AI Mentor (CC1991 × CS2023)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            blueprint: {
+              950: '#070b14',
+              900: '#0c1322',
+              800: '#131d33',
+              700: '#1e2c4a',
+              500: '#3b82f6',
+              400: '#60a5fa',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+      overflow-x: hidden;
+    }
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(59, 130, 246, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .dark .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(96, 165, 250, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(96, 165, 250, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+    canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="dark bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-mono font-bold text-sm shadow-md shadow-blue-500/20">
+          CS∞
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
+              计算机本科知识拓扑 & 课程理念导航
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+              CC1991 (55 KUs) × CS2023 (18 KAs)
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
+            三维认知范式 (Theory · Abstraction · Design) × 十二贯穿概念 × MIT The Big Picture
+          </p>
+        </div>
+      </div>
+
+      <!-- View Switcher Tabs -->
+      <nav class="flex items-center bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+        <button id="tab-topology" onclick="switchView('topology')" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-sm">
+          🗺️ 知识拓扑图谱
+        </button>
+        <button id="tab-compass" onclick="switchView('compass')" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          🧭 MIT罗盘 & 三维矩阵
+        </button>
+        <button id="tab-mentor" onclick="switchView('mentor')" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white lg:hidden">
+          🏛️✍️ 理念Agent
+        </button>
+      </nav>
+
+      <!-- Right Controls: Theme & Reset -->
+      <div class="flex items-center gap-2">
+        <button onclick="resetGraphView()" title="重置拓扑视图" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs flex items-center gap-1">
+          <span>⟲</span><span class="hidden sm:inline">重置视图</span>
+        </button>
+        <button id="theme-toggle" onclick="toggleTheme()" title="切换日间/夜间蓝图主题" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs">
+          ☀️ / 🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-4 p-2 sm:p-4">
+
+    <!-- Left/Center Main Stage (8 cols on lg) -->
+    <section id="main-stage" class="lg:col-span-8 flex flex-col gap-3 min-h-[620px]">
+
+      <!-- VIEW 1: INTERACTIVE KNOWLEDGE TOPOLOGY -->
+      <div id="view-topology" class="flex flex-col gap-3 flex-1">
+        <!-- Control Bar: Curriculum Era + Search + 12 Recurring Concepts -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-3 shadow-sm flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Era Switcher -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">体系视图:</span>
+              <button onclick="setEraMode('bridge')" id="era-bridge" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white shadow-sm">
+                🌉 CC1991 → CS2023 演进全景
+              </button>
+              <button onclick="setEraMode('cc1991')" id="era-cc1991" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                📐 CC1991 经典55单元
+              </button>
+              <button onclick="setEraMode('cs2023')" id="era-cs2023" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                🚀 CS2023 现代18领域
+              </button>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative w-full sm:w-56">
+              <input id="node-search" type="text" oninput="handleSearch(this.value)" placeholder="搜索 PL2 / 虚拟机 / AI / SEC..."
+                class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span class="absolute left-2.5 top-1.5 text-slate-400 text-xs">🔍</span>
+            </div>
+          </div>
+
+          <!-- 12 Recurring Concepts Filter Pills -->
+          <div class="border-t border-slate-100 dark:border-slate-800 pt-2">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                🔗 十二贯穿概念 (点击高亮跨学科关联的底层暗线):
+              </span>
+              <button id="clear-concept-btn" onclick="selectConcept(null)" class="hidden text-[11px] text-blue-600 dark:text-blue-400 hover:underline">
+                清除概念高亮 ✕
+              </button>
+            </div>
+            <div id="concept-pills" class="flex flex-wrap gap-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas Topology Viewport -->
+        <div class="relative flex-1 min-h-[480px] sm:min-h-[540px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-blueprint-950 blueprint-grid overflow-hidden shadow-inner">
+          <canvas id="topology-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+          <!-- Floating Legend -->
+          <div class="absolute top-3 left-3 pointer-events-none flex flex-col gap-1.5 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 text-[11px] max-w-[230px]">
+            <div class="font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+              <span>层级与节点图例</span>
+              <span id="visible-count" class="font-mono text-blue-500">73 节点</span>
+            </div>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-slate-600 dark:text-slate-400">
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></i>AR 体系结构</span>
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i>OS 操作系统</span>
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></i>PL 程序语言</span>
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></i>AL 算法数据结构</span>
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></i>SE/DB/HU/NU</span>
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></i>AI/SP/CS2023</span>
+            </div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 border-t border-slate-200/60 dark:border-slate-800 pt-1">
+              💡 滚轮缩放 · 拖拽画布 · 点击节点查看教材/网课与三维拆解
+            </div>
+          </div>
+
+          <!-- Zoom Controls -->
+          <div class="absolute bottom-3 right-3 flex flex-col gap-1 bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-xl p-1 shadow">
+            <button onclick="zoomGraph(1.2)" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold">+</button>
+            <button onclick="zoomGraph(0.82)" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold">−</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: MIT 'THE BIG PICTURE' & 3-PARADIGM MATRIX -->
+      <div id="view-compass" class="hidden flex-col gap-4">
+        <!-- MIT The Big Picture Loop -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-blue-600 dark:text-blue-400">MIT 6.0001 / SICP Problem-Solving Compass</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">MIT “The Big Picture” 计算思维闭环</h2>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              点击任意阶段查看与 CC1991 三大范式的映射
+            </span>
+          </div>
+
+          <!-- 5-Step Interactive Flow Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-2.5 items-stretch" id="mit-steps-container">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Active MIT Step Detail Banner -->
+          <div id="mit-step-detail" class="mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm leading-relaxed">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- CC1991 3 Paradigms x 4 Concept Groups Matrix -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm">
+          <div class="mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-purple-600 dark:text-purple-400">CC1991 3D Orthogonal Architecture</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">三大认知范式 × 十二贯穿概念 底层交互矩阵</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              12个概念是计算世界的“客观结构与矛盾”，3大范式是人类驾驭它们的“三种思维武器”。
+            </p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80">
+                  <th class="p-2.5 font-semibold text-slate-700 dark:text-slate-200 rounded-tl-xl">概念分组 (12 Concepts)</th>
+                  <th class="p-2.5 font-semibold text-blue-600 dark:text-blue-400">📐 Theory (数学家视角：证明与边界)</th>
+                  <th class="p-2.5 font-semibold text-emerald-600 dark:text-emerald-400">🔬 Abstraction (科学家视角：建模与实验)</th>
+                  <th class="p-2.5 font-semibold text-amber-600 dark:text-amber-400 rounded-tr-xl">🛠️ Design (工程师视角：构造与权衡)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-800 dark:text-slate-200 align-top">
+                    <div class="font-semibold">1. 结构与顺序</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">空间序 · 时间序 · 抽象层次</div>
+                  </td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">证明并发偏序关系、无死锁条件、分层接口的语义等价性。</td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">绘制时序波形图、状态转移图、内存层次与抽象屏障(Abstraction Barriers)。</td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">设计Cache行对齐、信号量锁机制、OS系统调用接口与分层协议栈。</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-800 dark:text-slate-200 align-top">
+                    <div class="font-semibold">2. 关联与演变</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">绑定 · 复用 · 演进</div>
+                  </td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">形式化定义词法/动态作用域规则、多态类型安全定理。</td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">用“环境-存储(Env-Store)”模型抽象符号绑定，提炼通用设计模式。</td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">实现编译器符号表、虚函数表、动态链接库与向后兼容的API版本演进。</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-800 dark:text-slate-200 align-top">
+                    <div class="font-semibold">3. 描述与约束</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">形式化模型 · 一致性/完备性 · 安全</div>
+                  </td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">正则/上下文无关文法推导、Hoare逻辑程序正确性证明、密码学规约。</td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">构建有限状态机(FSM)、ER数据模型、威胁模型与边界测试用例。</td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">编写词法/语法分析器、数据库事务ACID隔离、权限沙箱与零信任防御。</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-800 dark:text-slate-200 align-top">
+                    <div class="font-semibold">4. 限制与代价</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">效率 · 大规模复杂度 · 权衡与后果</div>
+                  </td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">渐近复杂度($O/\Omega/\Theta$)、P vs NP 难解性边界、CAP定理权衡。</td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">性能剖析(Profiling)、工作集模型实验、大规模系统耦合度度量。</td>
+                  <td class="p-2.5 text-slate-600 dark:text-slate-300 align-top">时间换空间(索引/缓存)、分布式共识取舍、微服务拆分与技术债控制。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Node Inspector Drawer + Interactive Metaphor Mentor Agent (4 cols on lg) -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+
+      <!-- TOP RIGHT: NODE INSPECTOR (Details, Textbooks, Courses) -->
+      <div id="node-inspector" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex flex-col gap-3 max-h-[430px] overflow-y-auto">
+        <!-- Populated dynamically when a node is selected -->
+      </div>
+
+      <!-- BOTTOM RIGHT: CS CURRICULUM MENTOR AGENT (Architecture & Novel Metaphors) -->
+      <div id="mentor-panel" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm flex flex-col flex-1 min-h-[430px] max-h-[560px] overflow-hidden">
+        <!-- Agent Header -->
+        <div class="p-3 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-indigo-600/10 via-blue-600/10 to-emerald-600/10 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🏛️✍️</span>
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">课程理念答疑 Agent</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">用「建筑工程」与「写小说」双重视角拆解迷茫</p>
+            </div>
+          </div>
+          <span id="agent-mode-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            双喻引擎就绪
+          </span>
+        </div>
+
+        <!-- Quick-Ask Starter Chips -->
+        <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex gap-1.5 overflow-x-auto">
+          <button onclick="askStarter('学数字逻辑(AR1)和离散数学跟写代码有什么关系？')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-300 transition">
+            🔌 电路与数学有啥用？
+          </button>
+          <button onclick="askStarter('为什么操作系统(OS3)要学锁、信号量和并发？')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-300 transition">
+            🔒 为什么OS要学锁和并发？
+          </button>
+          <button onclick="askStarter('写代码总是没有思路，不知道怎么下手怎么办？')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-300 transition">
+            🧭 写代码没思路怎么办？
+          </button>
+          <button onclick="askStarter('CC1991到CS2023最大的变化是什么？AI时代怎么学基础？')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-300 transition">
+            🚀 CC1991到CS2023变化？
+          </button>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div id="chat-messages" class="flex-1 p-3 overflow-y-auto space-y-3 text-xs leading-relaxed">
+          <!-- Initial Welcome Message -->
+        </div>
+
+        <!-- Chat Input Box -->
+        <form onsubmit="handleChatSubmit(event)" class="p-2.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center gap-2">
+          <input id="chat-input" type="text" placeholder="输入你的困惑（如：指针、递归、编译器、数据库...）"
+            class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" id="chat-send-btn" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition shadow-sm shrink-0">
+            发送
+          </button>
+        </form>
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE DATA MODEL: CC1991 (ALL 55 KUs) + CS2023 (ALL 18 KAs) + 12 CONCEPTS
+    // =========================================================================
+
+    const RECURRING_CONCEPTS = [
+      { id: 'binding', en: 'Binding', zh: '绑定', desc: '名称/接口与实体/地址关联的机制与时机（编译期 vs 运行期）' },
+      { id: 'complexity', en: 'Complexity of Large Problems', zh: '大规模复杂度', desc: '系统规模增长时的非线性爆炸与模块化分解控制' },
+      { id: 'models', en: 'Conceptual & Formal Models', zh: '概念与形式化模型', desc: '用数学/状态机/自动机无歧义地刻画系统行为' },
+      { id: 'consistency', en: 'Consistency & Completeness', zh: '一致性与完备性', desc: '规约无自相矛盾且覆盖所有边界条件' },
+      { id: 'efficiency', en: 'Efficiency', zh: '效率', desc: '时间、空间、带宽与能耗等稀缺资源的优化' },
+      { id: 'evolution', en: 'Evolution', zh: '演进', desc: '系统随需求与硬件变迁而持续扩展与兼容' },
+      { id: 'abstraction', en: 'Levels of Abstraction', zh: '抽象层次', desc: '通过清晰接口隔离上下层复杂度的分层架构' },
+      { id: 'space', en: 'Ordering in Space', zh: '空间序', desc: '数据、存储单元与网络节点在空间中的布局与局部性' },
+      { id: 'time', en: 'Ordering in Time', zh: '时间序', desc: '事件先后顺序、因果同步、时钟节拍与并发交错' },
+      { id: 'reuse', en: 'Reuse', zh: '复用', desc: '跨上下文重用模块、泛型抽象与设计模式' },
+      { id: 'security', en: 'Security', zh: '安全', desc: '保护机密性、完整性与可用性，防止越权与失效' },
+      { id: 'tradeoffs', en: 'Tradeoffs & Consequences', zh: '权衡与后果', desc: '时空、性能与安全、灵活性与静态检查之间的工程取舍' }
+    ];
+
+    // Area metadata & Curated Books/Courses per Area
+    const AREA_RESOURCES = {
+      AR: {
+        name: 'Architecture (计算机体系结构)',
+        color: '#f59e0b',
+        layer: 0,
+        cs2023Map: ['AR (体系结构)', 'SF (系统基础)'],
+        books: [
+          { title: 'CS:APP《深入理解计算机系统》', author: 'Bryant & O’Hallaron', tag: '必读圣经' },
+          { title: '《计算机组成与设计：硬件/软件接口》', author: 'Patterson & Hennessy', tag: 'RISC-V经典' },
+          { title: '《编码：隐匿在计算机软硬件背后的语言》', author: 'Charles Petzold', tag: '零基础启蒙' }
+        ],
+        courses: [
+          { title: 'Nand2Tetris (从与非门到俄罗斯方块)', org: 'Hebrew Univ. / Coursera', url: 'https://www.nand2tetris.org/' },
+          { title: 'CMU 15-213: Intro to Computer Systems', org: 'Carnegie Mellon', url: 'https://www.cs.cmu.edu/~213/' },
+          { title: 'UC Berkeley CS61C: Great Ideas in Computer Architecture', org: 'UC Berkeley', url: 'https://cs61c.org/' }
+        ]
+      },
+      OS: {
+        name: 'Operating Systems (操作系统)',
+        color: '#10b981',
+        layer: 1,
+        cs2023Map: ['OS (操作系统)', 'PDC (并行与分布式计算)', 'NC (网络与通信)'],
+        books: [
+          { title: 'OSTEP《操作系统导论》', author: 'Remzi & Andrea Arpaci-Dusseau', tag: '免费神书' },
+          { title: '《现代操作系统》', author: 'Andrew S. Tanenbaum', tag: '体系全面' },
+          { title: '《Unix环境高级编程》(APUE)', author: 'W. Richard Stevens', tag: '系统编程' }
+        ],
+        courses: [
+          { title: 'MIT 6.1810 (原 6.828): Operating System Engineering', org: 'MIT (xv6实验)', url: 'https://pdos.csail.mit.edu/6.1810/' },
+          { title: 'UC Berkeley CS162: Operating Systems', org: 'UC Berkeley', url: 'https://cs162.org/' },
+          { title: '南京大学《操作系统：设计与实现》', org: '蒋炎岩 (NJU)', url: 'https://jyywiki.cn/OS/' }
+        ]
+      },
+      PL: {
+        name: 'Programming Languages (程序设计语言)',
+        color: '#3b82f6',
+        layer: 2,
+        cs2023Map: ['FPL (程序设计语言基础)', 'SDF (软件开发基础)'],
+        books: [
+          { title: 'SICP《计算机程序的构造和解释》', author: 'Abelson & Sussman', tag: '抽象巅峰' },
+          { title: '《编译原理》(龙书)', author: 'Aho, Lam, Sethi, Ullman', tag: '经典权威' },
+          { title: '《Crafting Interpreters》(手写解释器)', author: 'Robert Nystrom', tag: '实战极佳' }
+        ],
+        courses: [
+          { title: 'UC Berkeley CS61A: Structure & Interpretation of Programs', org: 'UC Berkeley', url: 'https://cs61a.org/' },
+          { title: 'Stanford CS143: Compilers', org: 'Stanford', url: 'https://web.stanford.edu/class/cs143/' },
+          { title: 'UW Programming Languages (Part A/B/C)', org: 'Dan Grossman', url: 'https://www.coursera.org/learn/programming-languages' }
+        ]
+      },
+      AL: {
+        name: 'Algorithms & Data Structures (算法与数据结构)',
+        color: '#a855f7',
+        layer: 2,
+        cs2023Map: ['AL (算法与复杂度)', 'MSF (数学与统计基础)'],
+        books: [
+          { title: 'CLRS《算法导论》', author: 'Cormen, Leiserson, Rivest, Stein', tag: '理论百科' },
+          { title: '《算法》(第4版)', author: 'Robert Sedgewick', tag: '工程友好' },
+          { title: '《计算理论导引》', author: 'Michael Sipser', tag: '可计算性' }
+        ],
+        courses: [
+          { title: 'MIT 6.006 & 6.046J: Introduction & Design of Algorithms', org: 'MIT OpenCourseWare', url: 'https://ocw.mit.edu/' },
+          { title: 'UC Berkeley CS61B: Data Structures', org: 'Josh Hug', url: 'https://sp24.datastructur.es/' },
+          { title: 'Princeton Algorithms Part I & II', org: 'Robert Sedgewick', url: 'https://www.coursera.org/learn/algorithms-part1' }
+        ]
+      },
+      SE: {
+        name: 'Software Methodology & Engineering (软件方法与工程)',
+        color: '#f43f5e',
+        layer: 3,
+        cs2023Map: ['SE (软件工程)', 'SDF (软件开发基础)'],
+        books: [
+          { title: '《代码大全》(Code Complete)', author: 'Steve McConnell', tag: '工程实践' },
+          { title: '《设计模式：可复用面向对象软件的基础》', author: 'GoF', tag: '架构复用' },
+          { title: '《人月神话》', author: 'Frederick P. Brooks', tag: '软件复杂度' }
+        ],
+        courses: [
+          { title: 'MIT 6.031: Software Construction', org: 'MIT', url: 'https://web.mit.edu/6.031/' },
+          { title: 'UC Berkeley CS169: Software Engineering', org: 'UC Berkeley', url: 'https://cs169.org/' }
+        ]
+      },
+      DB: {
+        name: 'Database & Information Retrieval (数据库与信息检索)',
+        color: '#ec4899',
+        layer: 3,
+        cs2023Map: ['DM (数据管理)'],
+        books: [
+          { title: '《数据库系统概念》(恐龙书)', author: 'Silberschatz et al.', tag: '经典教材' },
+          { title: 'DDIA《数据密集型应用系统设计》', author: 'Martin Kleppmann', tag: '现代分布式数据' }
+        ],
+        courses: [
+          { title: 'CMU 15-445: Database Systems', org: 'Andy Pavlo', url: 'https://15445.courses.cs.cmu.edu/' },
+          { title: 'UC Berkeley CS186: Introduction to Database Systems', org: 'UC Berkeley', url: 'https://cs186berkeley.net/' }
+        ]
+      },
+      AI: {
+        name: 'Artificial Intelligence & Robotics (人工智能与机器人)',
+        color: '#06b6d4',
+        layer: 3,
+        cs2023Map: ['AI (人工智能)', 'SPD (专用平台开发)'],
+        books: [
+          { title: 'AIMA《人工智能：现代方法》', author: 'Stuart Russell & Peter Norvig', tag: 'AI总纲' },
+          { title: '《深度学习》(花书)', author: 'Goodfellow, Bengio, Courville', tag: '神经网络' }
+        ],
+        courses: [
+          { title: 'UC Berkeley CS188: Intro to Artificial Intelligence', org: 'UC Berkeley', url: 'https://inst.eecs.berkeley.edu/~cs188/' },
+          { title: 'Stanford CS221 / CS229 / CS224n', org: 'Stanford AI', url: 'https://stanford-cs221.github.io/' }
+        ]
+      },
+      HU: {
+        name: 'Human-Computer Communication (人机交互与图形学)',
+        color: '#14b8a6',
+        layer: 3,
+        cs2023Map: ['HCI (人机交互)', 'GIT (图形学与交互技术)'],
+        books: [
+          { title: '《设计心理学》', author: 'Don Norman', tag: '交互经典' },
+          { title: '《计算机图形学原理及实践》', author: 'Hughes et al.', tag: '图形渲染' }
+        ],
+        courses: [
+          { title: 'GAMES101: 现代计算机图形学入门', org: '闫令琪', url: 'https://sites.cs.ucsb.edu/~lingqi/teaching/games101.html' },
+          { title: 'Stanford CS147: Intro to Human-Computer Interaction', org: 'Stanford', url: 'https://cs147.stanford.edu/' }
+        ]
+      },
+      NU: {
+        name: 'Numerical & Symbolic Computation (数值与符号计算)',
+        color: '#8b5cf6',
+        layer: 1,
+        cs2023Map: ['MSF (数学与统计基础)', 'AL (算法与复杂度)'],
+        books: [
+          { title: '《数值分析》(Numerical Analysis)', author: 'Timothy Sauer', tag: '误差与逼近' },
+          { title: '《线性代数及其应用》', author: 'Gilbert Strang', tag: '科学计算底座' }
+        ],
+        courses: [
+          { title: 'MIT 18.06: Linear Algebra', org: 'Gilbert Strang', url: 'https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/' },
+          { title: 'MIT 18.330: Intro to Numerical Analysis', org: 'MIT', url: 'https://ocw.mit.edu/' }
+        ]
+      },
+      SP: {
+        name: 'Social, Ethical & Professional Issues (社会、伦理与职业议题)',
+        color: '#64748b',
+        layer: 4,
+        cs2023Map: ['SEP (社会、伦理与职业实践)', 'SEC (信息安全)'],
+        books: [
+          { title: '《浪潮之巅》/《计算之魂》', author: '吴军', tag: '计算历史演进' },
+          { title: '《Algorithms of Oppression》', author: 'Safiya Umoja Noble', tag: '算法伦理' }
+        ],
+        courses: [
+          { title: 'Stanford CS181: Computers, Ethics, and Public Policy', org: 'Stanford', url: 'https://cs181.stanford.edu/' },
+          { title: 'MIT 6.S087: Ethics and Governance of AI', org: 'MIT', url: 'https://ocw.mit.edu/' }
+        ]
+      },
+      CS2023: {
+        name: 'CS2023 Modern Knowledge Areas (现代拓展与独立领域)',
+        color: '#22d3ee',
+        layer: 4,
+        cs2023Map: ['CS2023 核心新增与独立领域'],
+        books: [
+          { title: '《Computer Security: A Hands-on Approach》', author: 'Wenliang Du (SEED Labs)', tag: '网络安全实战' },
+          { title: '《Computer Networking: A Top-Down Approach》', author: 'Kurose & Ross', tag: '自顶向下网络' }
+        ],
+        courses: [
+          { title: 'Stanford CS144: Introduction to Computer Networking', org: 'Stanford', url: 'https://cs144.github.io/' },
+          { title: 'MIT 6.5840 (原 6.824): Distributed Systems', org: 'Robert Morris', url: 'https://pdos.csail.mit.edu/6.824/' },
+          { title: 'UC Berkeley CS161: Computer Security', org: 'UC Berkeley', url: 'https://cs161.org/' }
+        ]
+      }
+    };
+
+    // ALL 55 CC1991 Knowledge Units
+    const CC1991_NODES = [
+      // AR (7)
+      { id: 'AR1', area: 'AR', era: 'cc1991', hours: 15, en: 'Digital Logic', zh: '数字逻辑', cs2023: 'AR-Logic / SF', concepts: ['models', 'consistency', 'time', 'abstraction'],
+        summary: '布尔代数、组合逻辑门、触发器与同步时序电路。',
+        theory: '布尔代数公理化简、卡诺图与有限状态机完备性证明。', abstraction: '将物理电压抽象为 0/1 离散信号与时序波形图。', design: '使用逻辑门与时钟树设计加法器、多路选择器与计数器。' },
+      { id: 'AR2', area: 'AR', era: 'cc1991', hours: 12, en: 'Digital Systems', zh: '数字系统', cs2023: 'AR-Organization', concepts: ['abstraction', 'time', 'space', 'tradeoffs'],
+        summary: '寄存器传输级(RTL)设计、数据通路与控制单元。',
+        theory: '微程序控制与硬布线控制的状态转移等价性分析。', abstraction: '用寄存器传输级(RTL)框图隐藏晶体管与门级细节。', design: '构建完整CPU数据通路并权衡单周期与多周期时钟设计。' },
+      { id: 'AR3', area: 'AR', era: 'cc1991', hours: 5, en: 'Machine-Level Representation of Data', zh: '数据的机器级表示', cs2023: 'AR-Representation', concepts: ['models', 'space', 'efficiency', 'consistency'],
+        summary: '补码、IEEE 754 浮点数、字符编码与奇偶/CRC校验。',
+        theory: '模运算环结构与浮点精度误差边界分析。', abstraction: '把任何复杂信息抽象为固定长度的二进制位串。', design: '设计防溢出的定点数格式与支持NaN/Inf的浮点编码规范。' },
+      { id: 'AR4', area: 'AR', era: 'cc1991', hours: 15, en: 'Assembly-Level Machine Organization', zh: '汇编级机器组织', cs2023: 'AR-Assembly / SF', concepts: ['binding', 'abstraction', 'space', 'time'],
+        summary: '冯·诺依曼架构、指令集(ISA)、寻址方式与子程序调用栈。',
+        theory: '图灵完备指令集最小集合的理论分析。', abstraction: '指令集架构(ISA)作为硬件实现与编译器之间的契约屏障。', design: '编写汇编程序管理寄存器分配、栈帧保存与中断返回。' },
+      { id: 'AR5', area: 'AR', era: 'cc1991', hours: 5, en: 'Memory System Organization', zh: '存储系统组织', cs2023: 'AR-Memory / SF', concepts: ['space', 'time', 'efficiency', 'tradeoffs'],
+        summary: '局部性原理、多级Cache缓存、虚拟内存与主存带宽。',
+        theory: '工作集理论与缓存替换策略的命中率数学模型。', abstraction: '把物理SRAM/DRAM/磁盘统一抽象为容量递增的金字塔层次。', design: '权衡Cache组相联度、块大小与写回策略以降低访存延迟。' },
+      { id: 'AR6', area: 'AR', era: 'cc1991', hours: 4, en: 'Interfacing and Communication', zh: '接口与通信', cs2023: 'AR-IO / NC', concepts: ['time', 'abstraction', 'efficiency', 'binding'],
+        summary: '程序查询、硬件中断、DMA直接内存存取与系统总线。',
+        theory: '总线仲裁协议的无饥饿与有界延迟证明。', abstraction: '内存映射I/O(MMIO)将外设寄存器抽象为普通内存地址。', design: '设计异步中断控制器与DMA通道以解放CPU算力。' },
+      { id: 'AR7', area: 'AR', era: 'cc1991', hours: 3, en: 'Alternative Architectures', zh: '非传统与并行体系结构', cs2023: 'AR-Heterogeneous / PDC', concepts: ['time', 'space', 'efficiency', 'tradeoffs'],
+        summary: '指令流水线、RISC vs CISC、超标量、SIMD与多核并行。',
+        theory: 'Amdahl定律与Gustafson定律对并行加速比的理论上限刻画。', abstraction: 'Flynn分类法(SISD/SIMD/MIMD)对并行硬件拓扑的抽象。', design: '解决流水线数据冒险与分支预测惩罚，设计多核缓存一致性。' },
+
+      // OS (7)
+      { id: 'OS1', area: 'OS', era: 'cc1991', hours: 3, en: 'History, Evolution & Philosophy', zh: '操作系统历史与哲学', cs2023: 'OS-Overview / SF', concepts: ['evolution', 'abstraction', 'security', 'tradeoffs'],
+        summary: '批处理、分时多任务、微内核与宏内核演进；系统调用界面。',
+        theory: '特权级环(Ring 0/3)与状态机隔离的形式化安全模型。', abstraction: '操作系统作为“资源大管家”和“硬件虚拟机”的双重抽象。', design: '设计清晰稳定的POSIX系统调用API并权衡宏内核性能与微内核隔离。' },
+      { id: 'OS2', area: 'OS', era: 'cc1991', hours: 3, en: 'Tasking and Processes', zh: '任务与进程', cs2023: 'OS-Concurrency / SF', concepts: ['time', 'abstraction', 'binding', 'space'],
+        summary: '进程控制块(PCB)、上下文切换、线程模型与进程间通信。',
+        theory: '进程生命周期状态机转换的完备性定义。', abstraction: '将单个物理CPU时分复用抽象为成百上千个独占CPU的虚拟进程。', design: '实现高效上下文切换保存现场，权衡内核级线程与用户级协程开销。' },
+      { id: 'OS3', area: 'OS', era: 'cc1991', hours: 7, en: 'Process Coordination & Sync', zh: '进程协调与同步', cs2023: 'OS-Concurrency / PDC', concepts: ['time', 'consistency', 'models', 'tradeoffs'],
+        summary: '临界区、互斥锁、信号量(Semaphore)、管程与死锁检测/避免。',
+        theory: 'Dijkstra互斥条件、银行家算法与死锁四必要条件证明。', abstraction: '用PV原语、管程与并发交错轨迹图抽象多线程竞争。', design: '编写无数据竞争的多线程程序，避免死锁与优先级反转。' },
+      { id: 'OS4', area: 'OS', era: 'cc1991', hours: 4, en: 'Scheduling and Dispatch', zh: '调度与分派', cs2023: 'OS-Scheduling', concepts: ['time', 'efficiency', 'tradeoffs'],
+        summary: '抢占式调度、时间片轮转(RR)、多级反馈队列(MLFQ)与实时调度。',
+        theory: '短作业优先(SJF)平均等待时间最优性的数学证明。', abstraction: '把进程简化为“CPU突发与I/O突发交替”的排队论模型。', design: '设计多级反馈队列，在交互响应速度与后台吞吐量之间做权衡。' },
+      { id: 'OS5', area: 'OS', era: 'cc1991', hours: 4, en: 'Physical & Virtual Memory', zh: '物理与虚拟内存管理', cs2023: 'OS-Memory / SF', concepts: ['space', 'binding', 'abstraction', 'efficiency'],
+        summary: '分页、分段、多级页表、TLB快表、页面置换(LRU)与抖动控制。',
+        theory: 'Belady异常证明与LRU栈算法的包含性质分析。', abstraction: '为每个进程提供独立连续的虚拟地址空间幻觉。', design: '实现按需分页(Demand Paging)与写时复制(Copy-on-Write)节省内存。' },
+      { id: 'OS6', area: 'OS', era: 'cc1991', hours: 3, en: 'Device Management', zh: '设备管理', cs2023: 'OS-Devices', concepts: ['abstraction', 'time', 'efficiency', 'reuse'],
+        summary: '设备驱动架构、I/O缓冲池、磁盘电梯调度算法。',
+        theory: '磁盘寻道时间优化与队列服务公平性分析。', abstraction: 'Unix“一切皆文件”思想将异构硬件统一抽象为字符/块设备流。', design: '设计双缓冲/环形缓冲区平滑CPU与慢速外设的速度鸿沟。' },
+      { id: 'OS7', area: 'OS', era: 'cc1991', hours: 7, en: 'File Systems & Protection', zh: '文件系统与安全保护', cs2023: 'OS-Files / SEC', concepts: ['space', 'security', 'consistency', 'evolution'],
+        summary: 'inode索引节点、目录树、日志崩溃一致性与访问控制矩阵(ACL)。',
+        theory: '访问控制矩阵(HRU模型)安全性可判定性边界。', abstraction: '将离散磁盘扇区抽象为层次化命名目录与字节流文件。', design: '设计日志文件系统(Journaling)保证断电后元数据一致性。' },
+
+      // PL (12)
+      { id: 'PL1', area: 'PL', era: 'cc1991', hours: 2, en: 'History and Overview', zh: '程序设计语言历史与概述', cs2023: 'FPL-Overview', concepts: ['evolution', 'abstraction', 'models'],
+        summary: '从机器码、Fortran/Lisp到现代多范式语言的演进脉络。',
+        theory: '图灵机模型与λ演算模型表达能力的等价性定理。', abstraction: '语言演进本质是不断抬高人类表达意图的抽象层级。', design: '根据领域问题选择合适的语言生态与表达范式。' },
+      { id: 'PL2', area: 'PL', era: 'cc1991', hours: 3, en: 'Virtual Machines', zh: '虚拟机与抽象执行模型', cs2023: 'FPL-Runtime / SF', concepts: ['abstraction', 'binding', 'evolution', 'tradeoffs'],
+        summary: '解释器、字节码虚拟机(JVM/Python VM)与多层抽象执行塔。',
+        theory: '操作语义定义的抽象状态转移机模型。', abstraction: '在物理硬件之上构造统一的跨平台虚拟指令执行环境。', design: '设计字节码指令集并权衡纯解释执行与JIT即时编译开销。' },
+      { id: 'PL3', area: 'PL', era: 'cc1991', hours: 3, en: 'Representation of Data Types', zh: '数据类型的底层表示', cs2023: 'FPL-Types / SDF', concepts: ['space', 'models', 'consistency', 'efficiency'],
+        summary: '基本类型、数组行/列主序、结构体内存对齐、联合体与指针。',
+        theory: '代数数据类型(积类型与和类型)的类型论基础。', abstraction: '将抽象业务实体映射为带类型标签或固定偏移的内存块。', design: '设计结构体字段对齐与Tagged Union，兼顾访存效率与内存紧凑。' },
+      { id: 'PL4', area: 'PL', era: 'cc1991', hours: 4, en: 'Sequence Control', zh: '顺序控制与执行流', cs2023: 'FPL-Control / SDF', concepts: ['time', 'consistency', 'models'],
+        summary: '表达式求值顺序、短路求值、结构化循环、异常与延续(Continuation)。',
+        theory: 'Böhm-Jacopini定理：顺序、选择、循环足以表达任何可计算函数。', abstraction: '控制流图(CFG)抽象程序的分支跳转与异常传播路径。', design: '设计结构化异常处理机制替代混乱的全局goto跳转。' },
+      { id: 'PL5', area: 'PL', era: 'cc1991', hours: 4, en: 'Data Control, Sharing & Typing', zh: '数据控制、共享与类型检查', cs2023: 'FPL-Types / FPL-Scope', concepts: ['binding', 'consistency', 'security', 'tradeoffs'],
+        summary: '词法/动态作用域、参数传递(值/引用/名)、静态与动态类型检查。',
+        theory: 'Hindley-Milner类型推导算法与“良类型程序不会出错”定理。', abstraction: '用词法环境链与闭包抽象变量的可见性与捕获规则。', design: '权衡静态强类型的编译期安全保障与动态类型的开发灵活性。' },
+      { id: 'PL6', area: 'PL', era: 'cc1991', hours: 4, en: 'Run-Time Storage Management', zh: '运行时存储管理', cs2023: 'FPL-Memory / SF', concepts: ['space', 'time', 'binding', 'efficiency'],
+        summary: '静态区、调用栈激活记录(Activation Record)、堆分配与垃圾回收(GC)。',
+        theory: '可达性分析与引用计数无法回收循环引用的图论证明。', abstraction: '把线性内存划分为静态区、LIFO函数栈与动态对象堆三层模型。', design: '设计栈帧布局与分代垃圾回收器，控制GC停顿时间(STW)。' },
+      { id: 'PL7', area: 'PL', era: 'cc1991', hours: 4, en: 'Finite Automata & Regex', zh: '有限状态自动机与正则', cs2023: 'AL-Automata / FPL-Translation', concepts: ['models', 'consistency', 'efficiency'],
+        summary: '正则表达式、DFA与NFA等价转换、泵引理与词法分析器生成。',
+        theory: 'Kleene定理(正则语言与有限自动机等价)及DFA状态最小化证明。', abstraction: '将字符串模式识别抽象为有限状态转移图。', design: '实现扫描器(Lexer)在 $O(n)$ 线性时间内切分源代码Token流。' },
+      { id: 'PL8', area: 'PL', era: 'cc1991', hours: 4, en: 'CFGs & Pushdown Automata', zh: '上下文无关文法与下推自动机', cs2023: 'AL-Automata / FPL-Translation', concepts: ['models', 'abstraction', 'consistency'],
+        summary: 'BNF范式、语法分析树、二义性消除、LL与LR语法分析基础。',
+        theory: '上下文无关文法与下推自动机等价性、二义性不可判定定理。', abstraction: '用递归嵌套的抽象语法树(AST)替代扁平的字符流。', design: '设计无二义性编程语言文法并构造自顶向下/自底向上解析器。' },
+      { id: 'PL9', area: 'PL', era: 'cc1991', hours: 4, en: 'Language Translation Systems', zh: '语言翻译系统(编译器)', cs2023: 'FPL-Translation', concepts: ['abstraction', 'efficiency', 'reuse', 'tradeoffs'],
+        summary: '词法/语法/语义分析、中间表示(IR)、代码优化与目标代码生成。',
+        theory: '数据流分析格理论与死代码消除的语义保持证明。', abstraction: '借助三地址码/SSA中间表示(IR)解耦多语言前端与多硬件后端。', design: '构建模块化编译器管线，权衡编译耗时与运行期优化收益。' },
+      { id: 'PL10', area: 'PL', era: 'cc1991', hours: 3, en: 'Programming Language Semantics', zh: '程序设计语言形式语义', cs2023: 'FPL-Semantics', concepts: ['models', 'consistency'],
+        summary: '操作语义、指称语义与公理语义(Hoare逻辑前/后置条件)。',
+        theory: '结构归纳法与循环不变式(Loop Invariant)正确性证明。', abstraction: '将程序执行抽象为数学函数映射或状态迁移规则。', design: '编写形式化规约与契约断言，消除语言规范的歧义漏洞。' },
+      { id: 'PL11', area: 'PL', era: 'cc1991', hours: 7, en: 'Programming Paradigms', zh: '程序设计范式', cs2023: 'FPL-Paradigms / SDF', concepts: ['abstraction', 'reuse', 'binding', 'models'],
+        summary: '面向对象(封装/继承/多态)、函数式(高阶函数/不可变性)与逻辑式编程。',
+        theory: 'λ演算规约策略与子类型里氏替换原则(LSP)。', abstraction: '分别用“消息传递对象”、“纯数学函数变换”和“逻辑事实推理”建模世界。', design: '在工程中组合面向对象架构与函数式无副作用流水线提升复用度。' },
+      { id: 'PL12', area: 'PL', era: 'cc1991', hours: 4, en: 'Distributed & Parallel Constructs', zh: '分布式与并行编程构造', cs2023: 'PDC-Programming / FPL', concepts: ['time', 'binding', 'models', 'tradeoffs'],
+        summary: '协程、Actor模型、CSP通道消息传递、Async/Await与RPC。',
+        theory: 'CSP进程代数与Actor模型异步消息传递语义。', abstraction: '用“通过通信共享内存”的高级原语隐藏底层线程锁细节。', design: '设计高并发异步网络服务，处理超时、背压与部分失败。' },
+
+      // AL (8)
+      { id: 'AL1', area: 'AL', era: 'cc1991', hours: 13, en: 'Basic Data Structures', zh: '基本数据结构', cs2023: 'SDF-DataStructures / AL', concepts: ['space', 'time', 'efficiency', 'tradeoffs'],
+        summary: '数组、链表、栈、队列、哈希表、二叉树、平衡树、堆与图表示。',
+        theory: '红黑树/AVL树高度 $O(\\log n)$ 严格上界与哈希冲突概率分析。', abstraction: '把数据元素的逻辑拓扑关系与物理内存连续/链式布局分离。', design: '根据读写比例与内存局部性在数组、链表与哈希表间做工程选型。' },
+      { id: 'AL2', area: 'AL', era: 'cc1991', hours: 5, en: 'Abstract Data Types', zh: '抽象数据类型 (ADT)', cs2023: 'SDF-ADT / FPL', concepts: ['abstraction', 'reuse', 'consistency', 'security'],
+        summary: '接口契约与内部表示分离、信息隐藏与代数规约。',
+        theory: 'ADT表示不变式(Representation Invariant)与抽象函数证明。', abstraction: '只暴露“能做什么操作”，彻底封装“底层用数组还是指针”。', design: '设计高内聚低耦合的标准库容器接口，支持无缝替换底层实现。' },
+      { id: 'AL3', area: 'AL', era: 'cc1991', hours: 6, en: 'Recursive Algorithms', zh: '递归算法', cs2023: 'SDF-Recursion / AL', concepts: ['abstraction', 'models', 'space', 'time'],
+        summary: '递归定义、数学归纳法证明、递归树、尾递归优化与回溯。',
+        theory: '结构归纳法证明递归终止性与正确性，主定理(Master Theorem)。', abstraction: '“信任递归契约”——假设子问题已解决，只专注当前层组合逻辑。', design: '将深度递归改写为显式栈迭代或尾递归以防止调用栈溢出。' },
+      { id: 'AL4', area: 'AL', era: 'cc1991', hours: 6, en: 'Complexity Analysis', zh: '算法复杂度分析', cs2023: 'AL-Analysis', concepts: ['efficiency', 'models', 'tradeoffs'],
+        summary: '渐近符号($O, \\Omega, \\Theta$)、最好/最坏/平均复杂度与摊还分析。',
+        theory: '势能法与记账法证明动态数组扩容的 $O(1)$ 摊还复杂度。', abstraction: '剥离具体CPU主频与语言细节，用增长率阶数刻画算法扩展性。', design: '在数据规模达到百万级前通过复杂度评估淘汰指数/平方级方案。' },
+      { id: 'AL5', area: 'AL', era: 'cc1991', hours: 3, en: 'Complexity Classes', zh: '复杂度类 (P / NP)', cs2023: 'AL-Complexity', concepts: ['complexity', 'models', 'tradeoffs'],
+        summary: 'P类、NP类、多项式时间归约与NP-完全性(NPC)问题识别。',
+        theory: 'Cook-Levin定理(SAT是首个NP完全问题)与归约传递性证明。', abstraction: '把千差万别的组合优化难题抽象为统一的判定问题等价类。', design: '识别出NP难问题后及时转向近似算法、启发式搜索或约束求解器。' },
+      { id: 'AL6', area: 'AL', era: 'cc1991', hours: 5, en: 'Computability & Undecidability', zh: '可计算性与不可判定性', cs2023: 'AL-Automata / MSF', concepts: ['models', 'consistency', 'complexity'],
+        summary: '图灵机、丘奇-图灵论题、停机问题与莱斯定理(Rice’s Theorem)。',
+        theory: '对角线法严格证明“停机问题不可判定”与通用程序分析的极限。', abstraction: '用极简的纸带读写头图灵机模型概括一切现代计算机的能力边界。', design: '理解静态代码分析器为何必然存在误报或漏报，合理设计Lint规则。' },
+      { id: 'AL7', area: 'AL', era: 'cc1991', hours: 6, en: 'Problem-Solving Strategies', zh: '核心问题求解策略', cs2023: 'AL-Strategies', concepts: ['abstraction', 'efficiency', 'reuse', 'tradeoffs'],
+        summary: '穷举、分治法、贪心策略、动态规划(DP)与分支限界。',
+        theory: '贪心选择性质与动态规划最优子结构/无后效性数学证明。', abstraction: '将复杂多阶段决策抽象为有向无环图(DAG)上的状态转移。', design: '利用记忆化搜索或自底向上填表法消除重叠子问题的重复计算。' },
+      { id: 'AL8', area: 'AL', era: 'cc1991', hours: 3, en: 'Parallel & Distributed Algorithms', zh: '并行与分布式算法', cs2023: 'PDC-Algorithms / AL', concepts: ['time', 'space', 'complexity', 'efficiency'],
+        summary: 'PRAM模型、并行归约/前缀和、图并行遍历与分布式共识基础。',
+        theory: 'Work-Span(工作量-跨度)模型与Brent定理并行调度下界。', abstraction: '用有向无环计算图描述任务依赖与可并行度。', design: '设计MapReduce风格的无共享并行流水线，减少节点间通信开销。' },
+
+      // SE (5)
+      { id: 'SE1', area: 'SE', era: 'cc1991', hours: 15, en: 'Fundamental Problem-Solving', zh: '基本问题求解与程序构造', cs2023: 'SDF-Fundamentals', concepts: ['abstraction', 'complexity', 'consistency'],
+        summary: '自顶向下逐步求精、模块化拆分、防御式编程与调试艺术。',
+        theory: '结构化程序分解的模块化内聚度原则。', abstraction: '把大需求拆解为职责单一、输入输出明确的小函数黑盒。', design: '编写清晰可读、具备断言保护与自解释命名的生产级代码。' },
+      { id: 'SE2', area: 'SE', era: 'cc1991', hours: 6, en: 'Software Development Process', zh: '软件开发过程', cs2023: 'SE-Process', concepts: ['evolution', 'complexity', 'tradeoffs'],
+        summary: '瀑布模型、原型法、螺旋模型、敏捷迭代与版本控制协作。',
+        theory: 'Brooks“没有银弹”——本质复杂度与偶然复杂度理论。', abstraction: '将多人协作软件生产抽象为可度量、可回滚的生命周期阶段。', design: '建立CI/CD自动化流水线与代码评审机制降低集成风险。' },
+      { id: 'SE3', area: 'SE', era: 'cc1991', hours: 6, en: 'Requirements & Specifications', zh: '软件需求与规格说明', cs2023: 'SE-Requirements', concepts: ['consistency', 'models', 'abstraction'],
+        summary: '功能/非功能需求获取、用例建模、状态图与接口契约规约。',
+        theory: '规约一致性与完备性检查，消除自然语言二义性。', abstraction: '在写一行代码前用领域模型与状态机锁定“系统该做什么”。', design: '编写可测试的验收标准与OpenAPI/接口契约文档。' },
+      { id: 'SE4', area: 'SE', era: 'cc1991', hours: 11, en: 'Software Design & Implementation', zh: '软件设计与实现', cs2023: 'SE-Design / SE-Construction', concepts: ['abstraction', 'reuse', 'evolution', 'tradeoffs'],
+        summary: '高内聚低耦合、信息隐藏、架构分层与面向对象设计模式。',
+        theory: 'Parnas信息隐藏原则与依赖倒置原则。', abstraction: '通过接口抽象隔离变化点，让核心业务逻辑不依赖具体框架。', design: '权衡微服务与单体架构，设计可扩展、易测试的模块边界。' },
+      { id: 'SE5', area: 'SE', era: 'cc1991', hours: 6, en: 'Verification and Validation', zh: '软件验证与确认 (V&V)', cs2023: 'SE-Verification', concepts: ['consistency', 'security', 'efficiency'],
+        summary: '单元测试、集成测试、黑盒等价类划分、白盒路径覆盖与形式化验证。',
+        theory: 'Dijkstra名言：“测试只能证明存在Bug，不能证明没有Bug”与模型检验。', abstraction: '将海量输入空间抽象为等价类与边界值集合。', design: '构建自动化测试金字塔，保障重构与持续交付时的回归安全。' },
+
+      // DB (3)
+      { id: 'DB1', area: 'DB', era: 'cc1991', hours: 3, en: 'Database Overview & Models', zh: '数据库系统概述与数据模型', cs2023: 'DM-Models', concepts: ['abstraction', 'evolution', 'reuse'],
+        summary: '物理/逻辑数据独立性、ER概念建模与层次/网状/关系/文档模型。',
+        theory: '三层模式架构(外模式/概念模式/内模式)的数据独立性理论。', abstraction: '把业务世界抽象为实体、属性与联系(ER图)，屏蔽底层文件字节。', design: '设计长期演进的Schema结构，使存储引擎升级不破坏上层应用。' },
+      { id: 'DB2', area: 'DB', era: 'cc1991', hours: 3, en: 'The Relational Data Model', zh: '关系数据模型与范式', cs2023: 'DM-Relational / DM-Transactions', concepts: ['models', 'consistency', 'efficiency', 'tradeoffs'],
+        summary: '关系代数、SQL声明式查询、函数依赖、范式(1NF-BCNF)与事务ACID。',
+        theory: 'Codd关系代数完备性定理与无损连接分解证明。', abstraction: '用数学集合论中的“二维关系表”统一表达一切结构化数据。', design: '在第三范式减少冗余与适度反范式提升查询性能之间做权衡。' },
+      { id: 'DB3', area: 'DB', era: 'cc1991', hours: 3, en: 'Search & Information Retrieval', zh: '检索策略与信息检索', cs2023: 'DM-Indexing / AI-IR', concepts: ['space', 'time', 'efficiency'],
+        summary: 'B+树索引、哈希索引、倒排索引、TF-IDF/向量检索与查询优化器。',
+        theory: 'B+树磁盘I/O深度对数上界与倒排表交并复杂度分析。', abstraction: '用空间换时间的索引映射结构加速海量数据定位。', design: '根据查询条件设计联合索引(最左前缀)与分布式全文搜索引擎。' },
+
+      // AI (2)
+      { id: 'AI1', area: 'AI', era: 'cc1991', hours: 3, en: 'History & Applications of AI', zh: '人工智能历史与智能体', cs2023: 'AI-Overview / SEP', concepts: ['evolution', 'models', 'abstraction'],
+        summary: '图灵测试、符号主义推理、统计机器学习与现代大模型智能体。',
+        theory: '理性智能体(Rational Agent)期望效用最大化理论。', abstraction: '将智能行为抽象为“感知(Percept) → 内部状态 → 行动(Action)”闭环。', design: '针对确定性/随机性环境选择合适的AI架构与安全护栏。' },
+      { id: 'AI2', area: 'AI', era: 'cc1991', hours: 6, en: 'State Spaces & Search Strategies', zh: '状态空间与搜索策略', cs2023: 'AI-Search / AI-ML', concepts: ['complexity', 'models', 'efficiency', 'tradeoffs'],
+        summary: '状态空间表示、盲目搜索(BFS/DFS)、启发式搜索($A^*$)与博弈剪枝。',
+        theory: '$A^*$算法在可采纳(Admissible)启发函数下的最优性证明。', abstraction: '把下棋、路径规划与自动推理统一抽象为隐式图上的状态转移搜索。', design: '设计领域启发函数与Alpha-Beta剪枝对抗组合状态空间爆炸。' },
+
+      // HU (2)
+      { id: 'HU1', area: 'HU', era: 'cc1991', hours: 5, en: 'User Interfaces', zh: '用户界面与交互设计', cs2023: 'HCI-Design', concepts: ['abstraction', 'consistency', 'models'],
+        summary: '心智模型、可用性启发式原则、事件驱动GUI架构与无障碍设计。',
+        theory: 'Fitts定律(目标大小与距离对操作时间的定量预测)。', abstraction: '用直观的桌面/隐喻界面隐藏底层命令行与状态机复杂度。', design: '构建响应式事件循环UI，保持全局交互一致性与即时反馈。' },
+      { id: 'HU2', area: 'HU', era: 'cc1991', hours: 3, en: 'Computer Graphics', zh: '计算机图形学', cs2023: 'GIT-Rendering', concepts: ['models', 'space', 'efficiency', 'abstraction'],
+        summary: '齐次坐标变换、三维投影、光栅化管线与光照着色模型。',
+        theory: '线性代数仿射变换矩阵与渲染方程积分理论。', abstraction: '将连续三维几何世界抽象为三角形网格与着色器流水线。', design: '利用GPU并行管线与Z-Buffer深度缓冲实现实时60fps渲染。' },
+
+      // NU (2)
+      { id: 'NU1', area: 'NU', era: 'cc1991', hours: 3, en: 'Number Representation & Errors', zh: '数值表示、误差与可移植性', cs2023: 'MSF-Numerical', concepts: ['consistency', 'models', 'tradeoffs'],
+        summary: '机器精度(Machine Epsilon)、舍入误差、截断误差与病态条件数。',
+        theory: '浮点运算非结合律证明与误差传播上界分析。', abstraction: '实数连续统在有限离散机器字长下的近似投影。', design: '改写数值不稳定公式(避免大数吃小数/相近数相减)保证跨平台精度。' },
+      { id: 'NU2', area: 'NU', era: 'cc1991', hours: 4, en: 'Iterative Approximation Methods', zh: '迭代逼近方法', cs2023: 'MSF-Numerical / AI-Optimization', concepts: ['efficiency', 'models', 'tradeoffs'],
+        summary: '二分法、牛顿-拉夫逊迭代、线性方程组求解与数值积分。',
+        theory: '牛顿法局部二阶收敛速度与压缩映射不动点定理。', abstraction: '将无法解析求根的复杂方程转化为逐步逼近的迭代序列。', design: '在计算成本与收敛容差($\\epsilon$)间设定停止准则，防止不收敛死循环。' },
+
+      // SP (2)
+      { id: 'SP1', area: 'SP', era: 'cc1991', hours: 5, en: 'Historical & Social Context', zh: '计算的历史与社会背景', cs2023: 'SEP-Society', concepts: ['evolution', 'tradeoffs'],
+        summary: '计算技术演进史、数字化对社会结构、就业与信息平权的影响。',
+        theory: '技术演进的社会技术系统(Socio-Technical Systems)分析框架。', abstraction: '把计算机视为嵌入人类社会协作网络中的基础设施。', design: '设计普惠、包容、减少数字鸿沟的公共技术产品。' },
+      { id: 'SP2', area: 'SP', era: 'cc1991', hours: 6, en: 'Responsibilities of Professionals', zh: '计算专业人员的伦理与责任', cs2023: 'SEP-Ethics / SEC', concepts: ['security', 'consistency', 'tradeoffs'],
+        summary: 'ACM/IEEE职业道德规范、隐私保护、知识产权、算法偏见与安全责任。',
+        theory: '技术伦理决策框架与隐私保护差分隐私理论基础。', abstraction: '在系统设计初期识别潜在滥用场景与利益相关者风险。', design: '落实隐私默认保护(Privacy by Design)与安全漏洞负责任披露。' }
+    ];
+
+    // CS2023 18 Knowledge Areas (Modern Evolution Nodes)
+    const CS2023_AREAS = [
+      { id: 'CS23-AI', code: 'AI', area: 'CS2023', era: 'cs2023', en: 'Artificial Intelligence (2023)', zh: '人工智能 (独立核心大领域)', legacy: ['AI1', 'AI2', 'AL7', 'NU2'], concepts: ['models', 'complexity', 'efficiency', 'tradeoffs'],
+        summary: '从CC1991的9学时选修级扩展为CS2023核心支柱：涵盖机器学习、深度学习、NLP、计算机视觉、强化学习与AI伦理。',
+        theory: '统计学习理论、泛化误差界与梯度优化收敛分析。', abstraction: '从手工编写规则演进为“数据驱动的参数化表示学习”。', design: '构建端到端ML训练推理管线，权衡模型规模、延迟与幻觉风险。' },
+      { id: 'CS23-SEC', code: 'SEC', area: 'CS2023', era: 'cs2023', en: 'Information Security (2023)', zh: '信息安全 (独立核心大领域)', legacy: ['OS7', 'SP2', 'AR3'], concepts: ['security', 'consistency', 'models', 'tradeoffs'],
+        summary: '从CC1991散落在OS7/SP2中的附属条目升格为独立核心领域：密码学、网络安全、软件安全、系统防御与隐私工程。',
+        theory: '现代公钥密码学安全归约与零知识证明理论。', abstraction: '建立攻击面、信任边界与CIA(机密/完整/可用)威胁模型。', design: '实施纵深防御、内存安全编程(Rust)、TLS加密与零信任架构。' },
+      { id: 'CS23-PDC', code: 'PDC', area: 'CS2023', era: 'cs2023', en: 'Parallel & Distributed Computing', zh: '并行与分布式计算 (独立大领域)', legacy: ['AL8', 'OS3', 'PL12', 'AR7'], concepts: ['time', 'space', 'complexity', 'tradeoffs'],
+        summary: '多核时代与云计算催生的独立领域：共享内存并行、分布式共识(Raft/Paxos)、容错与云原生调度。',
+        theory: 'FLP不可能定理、CAP定理与Lamport逻辑时钟偏序理论。', abstraction: '在不可靠网络与节点故障之上抽象出强一致复制状态机。', design: '设计高可用分布式存储与微服务集群，处理网络分区与幂等重试。' },
+      { id: 'CS23-NC', code: 'NC', area: 'CS2023', era: 'cs2023', en: 'Networking & Communication', zh: '网络与通信 (独立大领域)', legacy: ['AR6', 'OS1', 'PL12'], concepts: ['abstraction', 'time', 'efficiency', 'evolution'],
+        summary: '互联网普及后新增的独立领域：分层协议栈(TCP/IP/HTTP/QUIC)、路由算法、拥塞控制与软件定义网络。',
+        theory: '排队论、拥塞控制AIMD收敛性与最短路径路由算法。', abstraction: 'OSI/TCP-IP五层协议栈通过封装/解封装隔离物理传输与上层应用。', design: '在不可靠IP数据报之上构造可靠字节流(TCP)与低延迟传输。' },
+      { id: 'CS23-SF', code: 'SF', area: 'CS2023', era: 'cs2023', en: 'Systems Fundamentals', zh: '系统基础 (跨层打通新领域)', legacy: ['AR4', 'AR5', 'OS1', 'OS5', 'PL2'], concepts: ['abstraction', 'space', 'time', 'efficiency'],
+        summary: 'CS2023强调跨硬件/OS/编译器的系统整体观：性能剖析、资源虚拟化、缓存友好编程与可靠性工程。',
+        theory: '阿姆达尔定律、排队延迟与存储层次局部性定量建模。', abstraction: '打破“只懂写代码不懂机器”的壁垒，打通高级语言到CPU缓存的完整链路。', design: '使用Profiler定位系统瓶颈，编写缓存友好与高吞吐的系统级软件。' },
+      { id: 'CS23-SDF', code: 'SDF', area: 'CS2023', era: 'cs2023', en: 'Software Development Fundamentals', zh: '软件开发基础 (大一核心底座)', legacy: ['SE1', 'AL1', 'AL2', 'AL3', 'PL3'], concepts: ['abstraction', 'reuse', 'consistency', 'models'],
+        summary: '整合大一核心编程能力：基本数据结构、递归、算法思维、面向对象/函数式基础与版本控制测试习惯。',
+        theory: '循环不变式与程序基本正确性推理。', abstraction: '运用MIT The Big Picture进行问题分解与ADT接口抽象。', design: '从第一天起使用Git、单元测试与模块化设计编写高质量代码。' },
+      { id: 'CS23-MSF', code: 'MSF', area: 'CS2023', era: 'cs2023', en: 'Mathematical & Statistical Foundations', zh: '数学与统计基础 (正式纳入核心)', legacy: ['AL6', 'NU1', 'NU2'], concepts: ['models', 'consistency', 'efficiency'],
+        summary: 'CC1991将数学放在外围前置要求，CS2023将其正式纳入核心知识体，并大幅强化概率统计与线性代数以支撑AI/数据科学。',
+        theory: '离散逻辑、图论、线性代数特征分解与贝叶斯概率推断。', abstraction: '用随机变量、矩阵空间与逻辑谓词精确建模不确定性世界。', design: '为机器学习、密码学与性能评估提供严谨的数学与统计验证。' },
+      { id: 'CS23-SPD', code: 'SPD', area: 'CS2023', era: 'cs2023', en: 'Specialized Platform Development', zh: '专用平台开发 (Web/移动/嵌入式/云)', legacy: ['HU1', 'SE4', 'AR6'], concepts: ['evolution', 'reuse', 'abstraction', 'tradeoffs'],
+        summary: '回应Web全栈、移动端、物联网嵌入式与云原生平台的工程多样性。',
+        theory: '事件驱动异步模型与跨平台运行时抽象语义。', abstraction: '利用平台SDK与响应式框架屏蔽碎片化终端硬件差异。', design: '针对受限功耗(嵌入式)或海量并发(云平台)进行端到端应用架构设计。' }
+    ];
+
+    // MIT 5 Steps Data
+    const MIT_STEPS = [
+      {
+        step: '01',
+        title: '现实世界问题',
+        en: 'Real-World Problem',
+        paradigm: '起点：模糊需求',
+        color: 'slate',
+        desc: '面对充满噪音、边界不清的现实诉求（如“帮我规划最省钱的跨城配送路线”或“让几万人同时抢票不崩溃”）。',
+        mapping: '对应 CC1991：【SE3 需求与规格】 + 贯穿概念【大规模问题复杂度】'
+      },
+      {
+        step: '02',
+        title: '计算模型抽象',
+        en: 'Computational Model',
+        paradigm: 'Abstraction 抽象',
+        color: 'emerald',
+        desc: '剥离无关细节（卡车颜色、司机姓名），提取核心状态与规则（把城市抽象为“图的顶点”，路线抽象为“带权边”）。',
+        mapping: '对应 CC1991：【AL1/AL2 数据结构与ADT】 + 贯穿概念【概念与形式化模型 / 抽象层次】'
+      },
+      {
+        step: '03',
+        title: '求解策略与理论',
+        en: 'Computational Methods',
+        paradigm: 'Theory 理论',
+        color: 'blue',
+        desc: '从计算机科学家武器库挑选策略：穷举、二分逼近、分治递归、贪心、动态规划(DP)或蒙特卡洛模拟，并证明其正确性与复杂度边界。',
+        mapping: '对应 CC1991：【AL3–AL7 算法策略与复杂度】 + 贯穿概念【一致性与完备性】'
+      },
+      {
+        step: '04',
+        title: '语言原语与组合',
+        en: 'Primitives → Combination → Abstraction',
+        paradigm: 'Design 设计',
+        color: 'amber',
+        desc: '运用 SICP 三大要素：用语言基础原语(Primitives)组合(Combination)出模块，再封装成可复用的高级抽象(Abstraction)。',
+        mapping: '对应 CC1991：【PL1–PL12 程序语言】 + 贯穿概念【绑定 / 复用】'
+      },
+      {
+        step: '05',
+        title: '执行与代价权衡',
+        en: 'Evaluation & Tradeoffs',
+        paradigm: 'Design × Theory 闭环',
+        color: 'purple',
+        desc: '在真实硬件与操作系统上运行剖析，在“时间 vs 空间”、“精度 vs 速度”、“开发成本 vs 扩展性”之间做理性权衡并迭代模型。',
+        mapping: '对应 CC1991：【AR5/OS5 存储与调度】 + 贯穿概念【效率 / 权衡与后果】'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & GRAPH ENGINE (HTML5 CANVAS)
+    // =========================================================================
+
+    let state = {
+      eraMode: 'bridge', // 'bridge' | 'cc1991' | 'cs2023'
+      selectedConcept: null,
+      selectedNodeId: 'PL2',
+      searchQuery: '',
+      activeMitStep: 1,
+      nodes: [],
+      edges: [],
+      transform: { x: 0, y: 0, scale: 1 },
+      isDragging: false,
+      dragStart: { x: 0, y: 0 },
+      hoveredNodeId: null
+    };
+
+    const canvas = document.getElementById('topology-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function buildGraphData() {
+      let rawNodes = [];
+      if (state.eraMode === 'cc1991') {
+        rawNodes = [...CC1991_NODES];
+      } else if (state.eraMode === 'cs2023') {
+        // Show CS2023 8 flagship evolved nodes + key foundational CC1991 anchors
+        const anchorIds = ['AR1', 'AR4', 'OS2', 'OS3', 'OS5', 'PL2', 'PL5', 'PL9', 'AL1', 'AL4', 'AL7', 'SE2', 'SE4', 'DB2', 'HU1', 'SP2'];
+        const anchors = CC1991_NODES.filter(n => anchorIds.includes(n.id));
+        rawNodes = [...CS2023_AREAS, ...anchors];
+      } else {
+        // Bridge mode: All 55 CC1991 KUs + 8 CS2023 Evolved Areas = 63 rich nodes
+        rawNodes = [...CC1991_NODES, ...CS2023_AREAS];
+      }
+
+      // Filter by search query if present
+      if (state.searchQuery.trim() !== '') {
+        const q = state.searchQuery.toLowerCase();
+        rawNodes = rawNodes.filter(n =>
+          n.id.toLowerCase().includes(q) ||
+          n.en.toLowerCase().includes(q) ||
+          n.zh.toLowerCase().includes(q) ||
+          n.area.toLowerCase().includes(q) ||
+          n.summary.toLowerCase().includes(q)
+        );
+      }
+
+      // Deterministic layered organic layout (Bottom-up: Hardware -> OS -> PL/AL -> SE/DB/AI/HU -> CS2023/SP)
+      const layerGroups = { 0: [], 1: [], 2: [], 3: [], 4: [] };
+      rawNodes.forEach(n => {
+        const layer = AREA_RESOURCES[n.area]?.layer ?? 2;
+        layerGroups[layer].push(n);
+      });
+
+      const width = Math.max(canvas.clientWidth || 900, 820);
+      const height = Math.max(canvas.clientHeight || 560, 520);
+      const layerY = {
+        0: height * 0.84, // Hardware AR
+        1: height * 0.65, // OS & NU
+        2: height * 0.44, // PL & AL
+        3: height * 0.24, // SE, DB, AI, HU
+        4: height * 0.09  // CS2023 & SP
+      };
+
+      const positionedNodes = [];
+      Object.keys(layerGroups).forEach(lKey => {
+        const group = layerGroups[lKey];
+        const count = group.length;
+        const marginX = 75;
+        const usableW = Math.max(width - marginX * 2, 680);
+        group.forEach((node, idx) => {
+          const ratio = count === 1 ? 0.5 : idx / (count - 1);
+          // Subtle wave stagger to avoid label overlap in dense rows
+          const waveY = (idx % 2 === 0 ? -12 : 12) + Math.sin(idx * 1.3) * 8;
+          positionedNodes.push({
+            ...node,
+            x: marginX + ratio * usableW,
+            y: layerY[lKey] + waveY,
+            radius: node.era === 'cs2023' ? 21 : 15,
+            color: AREA_RESOURCES[node.area]?.color || '#3b82f6'
+          });
+        });
+      });
+
+      // Build meaningful prerequisite & evolution edges
+      const nodeMap = new Map(positionedNodes.map(n => [n.id, n]));
+      const edges = [];
+
+      // Curated structural backbone links (Hardware -> OS -> PL/AL -> App -> CS2023)
+      const structuralPairs = [
+        ['AR1', 'AR2'], ['AR2', 'AR3'], ['AR3', 'AR4'], ['AR4', 'AR5'], ['AR4', 'AR6'], ['AR5', 'AR7'],
+        ['AR4', 'OS1'], ['AR4', 'OS2'], ['AR1', 'OS3'], ['AR5', 'OS5'], ['AR6', 'OS6'],
+        ['OS1', 'OS2'], ['OS2', 'OS3'], ['OS2', 'OS4'], ['OS5', 'OS7'],
+        ['AR3', 'PL3'], ['AR4', 'PL2'], ['AR4', 'PL6'], ['OS3', 'PL12'],
+        ['PL1', 'PL2'], ['PL2', 'PL4'], ['PL3', 'PL5'], ['PL5', 'PL6'], ['PL7', 'PL8'], ['PL8', 'PL9'], ['PL9', 'PL10'], ['PL5', 'PL11'],
+        ['AL1', 'AL2'], ['AL2', 'AL3'], ['AL3', 'AL4'], ['AL4', 'AL5'], ['AL5', 'AL6'], ['AL4', 'AL7'], ['AL7', 'AL8'],
+        ['AL1', 'PL3'], ['AL2', 'SE1'], ['AL7', 'AI2'], ['AL1', 'DB3'],
+        ['SE1', 'SE2'], ['SE2', 'SE3'], ['SE3', 'SE4'], ['SE4', 'SE5'], ['PL11', 'SE4'],
+        ['DB1', 'DB2'], ['DB2', 'DB3'], ['OS7', 'DB1'],
+        ['AI1', 'AI2'], ['NU1', 'NU2'], ['NU2', 'HU2'], ['HU1', 'HU2'],
+        ['SP1', 'SP2'], ['OS7', 'SP2']
+      ];
+
+      structuralPairs.forEach(([src, tgt]) => {
+        if (nodeMap.has(src) && nodeMap.has(tgt)) {
+          edges.push({ source: nodeMap.get(src), target: nodeMap.get(tgt), type: 'backbone' });
+        }
+      });
+
+      // CS2023 Evolution bridge links
+      CS2023_AREAS.forEach(csNode => {
+        if (nodeMap.has(csNode.id)) {
+          csNode.legacy.forEach(legId => {
+            if (nodeMap.has(legId)) {
+              edges.push({ source: nodeMap.get(legId), target: nodeMap.get(csNode.id), type: 'evolution' });
+            }
+          });
+        }
+      });
+
+      state.nodes = positionedNodes;
+      state.edges = edges;
+      document.getElementById('visible-count').textContent = `${positionedNodes.length} 节点`;
+      drawGraph();
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawGraph();
+    }
+
+    function drawGraph() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const isDark = document.documentElement.classList.contains('dark');
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.translate(state.transform.x, state.transform.y);
+      ctx.scale(state.transform.scale, state.transform.scale);
+
+      // Draw subtle layer band labels on the left
+      const layerTitles = [
+        { y: height * 0.84, text: 'LAYER 0 · 硬件与数字逻辑底座 (AR)' },
+        { y: height * 0.65, text: 'LAYER 1 · 操作系统与数值计算 (OS / NU)' },
+        { y: height * 0.44, text: 'LAYER 2 · 语言虚拟机与算法理论 (PL / AL)' },
+        { y: height * 0.24, text: 'LAYER 3 · 软件工程、数据与智能应用 (SE / DB / AI / HU)' },
+        { y: height * 0.09, text: 'LAYER 4 · CS2023 现代演进与社会伦理 (CS2023 / SP)' }
+      ];
+      ctx.font = '600 10px "Inter", "Noto Sans SC", sans-serif';
+      ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(71, 85, 105, 0.45)';
+      layerTitles.forEach(lt => {
+        ctx.fillText(lt.text, 16, lt.y - 24);
+      });
+
+      // Determine highlighted nodes if a Recurring Concept is active
+      const activeConcept = state.selectedConcept;
+      const selectedNode = state.nodes.find(n => n.id === state.selectedNodeId);
+
+      // Draw Edges
+      state.edges.forEach(edge => {
+        const isConnectedToSelected = selectedNode && (edge.source.id === selectedNode.id || edge.target.id === selectedNode.id);
+        const bothMatchConcept = activeConcept &&
+          edge.source.concepts.includes(activeConcept) &&
+          edge.target.concepts.includes(activeConcept);
+
+        ctx.beginPath();
+        ctx.moveTo(edge.source.x, edge.source.y);
+        // Smooth bezier curve
+        const midY = (edge.source.y + edge.target.y) / 2;
+        ctx.bezierCurveTo(edge.source.x, midY, edge.target.x, midY, edge.target.x, edge.target.y);
+
+        if (isConnectedToSelected) {
+          ctx.strokeStyle = isDark ? '#60a5fa' : '#2563eb';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([]);
+        } else if (bothMatchConcept) {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([]);
+        } else if (edge.type === 'evolution') {
+          ctx.strokeStyle = isDark ? 'rgba(34, 211, 238, 0.22)' : 'rgba(6, 182, 212, 0.32)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+        } else {
+          ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(100, 116, 139, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([]);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // Draw Nodes
+      state.nodes.forEach(node => {
+        const isSelected = node.id === state.selectedNodeId;
+        const isHovered = node.id === state.hoveredNodeId;
+        const matchesConcept = !activeConcept || node.concepts.includes(activeConcept);
+        const isNeighbor = selectedNode && state.edges.some(e =>
+          (e.source.id === selectedNode.id && e.target.id === node.id) ||
+          (e.target.id === selectedNode.id && e.source.id === node.id)
+        );
+
+        const alpha = matchesConcept ? 1 : 0.2;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Glow for selected or concept-matched node
+        if (isSelected || isHovered || (activeConcept && matchesConcept)) {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius + 6, 0, Math.PI * 2);
+          ctx.fillStyle = isSelected
+            ? 'rgba(59, 130, 246, 0.28)'
+            : (activeConcept ? 'rgba(245, 158, 11, 0.22)' : 'rgba(148, 163, 184, 0.2)');
+          ctx.fill();
+        }
+
+        // Main Circle / Hexagon for CS2023
+        ctx.beginPath();
+        if (node.era === 'cs2023') {
+          // Rounded square badge for CS2023
+          const r = node.radius;
+          ctx.roundRect(node.x - r, node.y - r * 0.85, r * 2, r * 1.7, 7);
+        } else {
+          ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+        }
+
+        ctx.fillStyle = isSelected
+          ? '#2563eb'
+          : (isDark ? '#0f172a' : '#ffffff');
+        ctx.fill();
+
+        ctx.lineWidth = isSelected ? 3 : (isNeighbor ? 2.2 : 1.8);
+        ctx.strokeStyle = isSelected ? '#93c5fd' : node.color;
+        ctx.stroke();
+
+        // Node Code Text (e.g. PL2, AR1, AI)
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = isSelected ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        const labelCode = node.era === 'cs2023' ? node.code : node.id;
+        ctx.fillText(labelCode, node.x, node.y);
+
+        // Short Chinese Subtitle below node when zoomed or highlighted
+        if (state.transform.scale >= 0.85 || isSelected || isHovered || isNeighbor || (activeConcept && matchesConcept)) {
+          ctx.font = '500 9.5px "Inter", "Noto Sans SC", sans-serif';
+          ctx.fillStyle = isSelected
+            ? (isDark ? '#93c5fd' : '#1d4ed8')
+            : (isDark ? 'rgba(226, 232, 240, 0.85)' : 'rgba(30, 41, 59, 0.88)');
+          const shortTitle = node.zh.length > 7 ? node.zh.slice(0, 7) + '…' : node.zh;
+          ctx.fillText(shortTitle, node.x, node.y + node.radius + 10);
+        }
+
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // Canvas Mouse & Touch Interactions
+    function getCanvasCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (clientX - rect.left - state.transform.x) / state.transform.scale;
+      const y = (clientY - rect.top - state.transform.y) / state.transform.scale;
+      return { x, y };
+    }
+
+    function findNodeAt(x, y) {
+      for (let i = state.nodes.length - 1; i >= 0; i--) {
+        const n = state.nodes[i];
+        const dist = Math.hypot(n.x - x, n.y - y);
+        if (dist <= n.radius + 6) return n;
+      }
+      return null;
+    }
+
+    canvas.addEventListener('mousedown', e => {
+      const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+      const hit = findNodeAt(x, y);
+      if (hit) {
+        selectNode(hit.id);
+        return;
+      }
+      state.isDragging = true;
+      state.dragStart = { x: e.clientX - state.transform.x, y: e.clientY - state.transform.y };
+    });
+
+    canvas.addEventListener('mousemove', e => {
+      if (state.isDragging) {
+        state.transform.x = e.clientX - state.dragStart.x;
+        state.transform.y = e.clientY - state.dragStart.y;
+        drawGraph();
+        return;
+      }
+      const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+      const hit = findNodeAt(x, y);
+      const newHover = hit ? hit.id : null;
+      if (newHover !== state.hoveredNodeId) {
+        state.hoveredNodeId = newHover;
+        canvas.style.cursor = hit ? 'pointer' : 'grab';
+        drawGraph();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      state.isDragging = false;
+    });
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      zoomGraph(factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    // Touch support for pan & tap
+    let touchStartDist = 0;
+    canvas.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        const { x, y } = getCanvasCoords(t.clientX, t.clientY);
+        const hit = findNodeAt(x, y);
+        if (hit) {
+          selectNode(hit.id);
+          return;
+        }
+        state.isDragging = true;
+        state.dragStart = { x: t.clientX - state.transform.x, y: t.clientY - state.transform.y };
+      } else if (e.touches.length === 2) {
+        touchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', e => {
+      if (e.touches.length === 1 && state.isDragging) {
+        const t = e.touches[0];
+        state.transform.x = t.clientX - state.dragStart.x;
+        state.transform.y = t.clientY - state.dragStart.y;
+        drawGraph();
+      } else if (e.touches.length === 2 && touchStartDist > 0) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        zoomGraph(dist / touchStartDist);
+        touchStartDist = dist;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => {
+      state.isDragging = false;
+      touchStartDist = 0;
+    });
+
+    function zoomGraph(factor, clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = clientX !== undefined ? clientX - rect.left : rect.width / 2;
+      const cy = clientY !== undefined ? clientY - rect.top : rect.height / 2;
+
+      const newScale = Math.min(Math.max(state.transform.scale * factor, 0.55), 2.6);
+      const actualFactor = newScale / state.transform.scale;
+
+      state.transform.x = cx - (cx - state.transform.x) * actualFactor;
+      state.transform.y = cy - (cy - state.transform.y) * actualFactor;
+      state.transform.scale = newScale;
+      drawGraph();
+    }
+
+    function resetGraphView() {
+      state.transform = { x: 0, y: 0, scale: 1 };
+      state.selectedConcept = null;
+      state.searchQuery = '';
+      document.getElementById('node-search').value = '';
+      renderConceptPills();
+      buildGraphData();
+    }
+
+    // =========================================================================
+    // 3. UI RENDERING: CONCEPT PILLS, NODE INSPECTOR, MIT COMPASS
+    // =========================================================================
+
+    function renderConceptPills() {
+      const container = document.getElementById('concept-pills');
+      const clearBtn = document.getElementById('clear-concept-btn');
+      clearBtn.classList.toggle('hidden', !state.selectedConcept);
+
+      container.innerHTML = RECURRING_CONCEPTS.map(c => {
+        const active = state.selectedConcept === c.id;
+        return `
+          <button onclick="selectConcept('${c.id}')" title="${c.desc}"
+            class="px-2 py-1 rounded-lg text-[11px] font-medium transition border ${
+              active
+                ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400'
+            }">
+            ${c.zh} <span class="opacity-70 font-mono text-[10px]">${c.en.split(' ')[0]}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectConcept(conceptId) {
+      state.selectedConcept = state.selectedConcept === conceptId ? null : conceptId;
+      renderConceptPills();
+      drawGraph();
+    }
+
+    function setEraMode(mode) {
+      state.eraMode = mode;
+      document.querySelectorAll('.era-btn').forEach(btn => {
+        btn.className = 'era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+      });
+      const activeBtn = document.getElementById(`era-${mode}`);
+      if (activeBtn) {
+        activeBtn.className = 'era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white shadow-sm';
+      }
+      buildGraphData();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      buildGraphData();
+    }
+
+    function selectNode(nodeId) {
+      state.selectedNodeId = nodeId;
+      renderInspector();
+      drawGraph();
+    }
+
+    function renderInspector() {
+      const allNodes = [...CC1991_NODES, ...CS2023_AREAS];
+      const node = allNodes.find(n => n.id === state.selectedNodeId) || allNodes[0];
+      const areaMeta = AREA_RESOURCES[node.area];
+      const inspector = document.getElementById('node-inspector');
+
+      const conceptBadges = node.concepts.map(cId => {
+        const c = RECURRING_CONCEPTS.find(item => item.id === cId);
+        return c ? `<button onclick="selectConcept('${c.id}')" class="px-2 py-0.5 rounded-md text-[11px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20">${c.zh}</button>` : '';
+      }).join('');
+
+      const booksHtml = areaMeta.books.map(b => `
+        <div class="flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+          <div>
+            <div class="font-medium text-slate-800 dark:text-slate-200 text-xs">${b.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${b.author}</div>
+          </div>
+          <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">${b.tag}</span>
+        </div>
+      `).join('');
+
+      const coursesHtml = areaMeta.courses.map(c => `
+        <a href="${c.url}" target="_blank" rel="noopener noreferrer"
+          class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 hover:border-blue-500 transition group">
+          <div>
+            <div class="font-medium text-blue-600 dark:text-blue-400 group-hover:underline text-xs">${c.title} ↗</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${c.org}</div>
+          </div>
+        </a>
+      `).join('');
+
+      const eraEvolutionBadge = node.era === 'cs2023'
+        ? `<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30">CS2023 现代演进 · 承接自 ${node.legacy.join(', ')}</span>`
+        : `<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30">CC1991 (${node.hours}h) → CS2023: ${node.cs2023}</span>`;
+
+      inspector.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="px-2 py-0.5 rounded-md font-mono font-bold text-xs text-white" style="background:${areaMeta.color}">
+                ${node.era === 'cs2023' ? node.code : node.id}
+              </span>
+              ${eraEvolutionBadge}
+            </div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">${node.zh}</h2>
+            <p class="text-xs font-mono text-slate-500 dark:text-slate-400">${node.en}</p>
+          </div>
+          <button onclick="askAboutNode('${node.id}')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-medium shadow-sm transition">
+            🏛️✍️ 让Agent讲透它
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+          ${node.summary}
+        </p>
+
+        <!-- 3 Paradigms Breakdown -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">三维认知范式拆解 (3 Paradigms)</div>
+          <div class="grid grid-cols-1 gap-1.5 text-xs">
+            <div class="p-2 rounded-lg border-l-4 border-blue-500 bg-blue-500/5">
+              <span class="font-semibold text-blue-600 dark:text-blue-400">📐 Theory (理论)：</span>
+              <span class="text-slate-700 dark:text-slate-300">${node.theory}</span>
+            </div>
+            <div class="p-2 rounded-lg border-l-4 border-emerald-500 bg-emerald-500/5">
+              <span class="font-semibold text-emerald-600 dark:text-emerald-400">🔬 Abstraction (抽象)：</span>
+              <span class="text-slate-700 dark:text-slate-300">${node.abstraction}</span>
+            </div>
+            <div class="p-2 rounded-lg border-l-4 border-amber-500 bg-amber-500/5">
+              <span class="font-semibold text-amber-600 dark:text-amber-400">🛠️ Design (设计)：</span>
+              <span class="text-slate-700 dark:text-slate-300">${node.design}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connected Recurring Concepts -->
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">关联贯穿概念 (点击高亮全图)</div>
+          <div class="flex flex-wrap gap-1.5">${conceptBadges}</div>
+        </div>
+
+        <!-- Curated Textbooks & Online Courses -->
+        <div class="grid grid-cols-1 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">📚 经典必读书籍 (${areaMeta.name.split(' ')[0]})</div>
+            <div class="space-y-1.5">${booksHtml}</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">🎓 顶尖高校公开课</div>
+            <div class="space-y-1.5">${coursesHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMitCompass() {
+      const container = document.getElementById('mit-steps-container');
+      container.innerHTML = MIT_STEPS.map((s, idx) => {
+        const active = state.activeMitStep === idx;
+        return `
+          <button onclick="selectMitStep(${idx})"
+            class="text-left p-3 rounded-xl border transition flex flex-col justify-between ${
+              active
+                ? 'bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-500/20'
+                : 'bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+            }">
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-mono opacity-80 mb-1">
+                <span>STEP ${s.step}</span>
+                <span>→</span>
+              </div>
+              <div class="font-bold text-sm">${s.title}</div>
+              <div class="text-[11px] opacity-75 font-mono mt-0.5">${s.en}</div>
+            </div>
+            <div class="mt-3 pt-2 border-t ${active ? 'border-white/20' : 'border-slate-200 dark:border-slate-700'} text-[11px] font-medium">
+              ${s.paradigm}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const activeStep = MIT_STEPS[state.activeMitStep];
+      document.getElementById('mit-step-detail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="font-bold text-blue-600 dark:text-blue-400">STEP ${activeStep.step}：${activeStep.title} (${activeStep.en})</span>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-300">${activeStep.mapping}</span>
+        </div>
+        <p class="text-slate-700 dark:text-slate-300">${activeStep.desc}</p>
+      `;
+    }
+
+    function selectMitStep(idx) {
+      state.activeMitStep = idx;
+      renderMitCompass();
+    }
+
+    function switchView(viewName) {
+      const vTopo = document.getElementById('view-topology');
+      const vComp = document.getElementById('view-compass');
+      const mentorPanel = document.getElementById('mentor-panel');
+      const inspectorPanel = document.getElementById('node-inspector');
+
+      document.querySelectorAll('.view-tab').forEach(t => {
+        t.className = 'view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      });
+      const activeTab = document.getElementById(`tab-${viewName}`);
+      if (activeTab) {
+        activeTab.className = 'view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-sm';
+      }
+
+      if (viewName === 'topology') {
+        vTopo.classList.remove('hidden');
+        vComp.classList.add('hidden');
+        vComp.classList.remove('flex');
+        inspectorPanel.classList.remove('hidden');
+        resizeCanvas();
+      } else if (viewName === 'compass') {
+        vTopo.classList.add('hidden');
+        vComp.classList.remove('hidden');
+        vComp.classList.add('flex');
+        inspectorPanel.classList.remove('hidden');
+      } else if (viewName === 'mentor') {
+        // Mobile focus on mentor
+        mentorPanel.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      drawGraph();
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE MENTOR AGENT (ARCHITECTURE + NOVEL WRITING METAPHORS + GEMINI API)
+    // =========================================================================
+
+    const SYSTEM_PROMPT_MENTOR = `你是一位基于 ACM/IEEE CC1991（55个知识单元 × 三大范式 Theory/Abstraction/Design × 十二贯穿概念）与 CS2023 现代演进体系的“计算机本科教育理念导航 Agent”。
+回答任何问题时，你必须严格遵循以下结构，并用极其生动、深刻的类比讲透底层逻辑：
+1. **【坐标定位】**：指出该问题在 CC1991（如 AR1/PL2/OS3/AL7）与 CS2023（如 SF/PDC/AI/SEC）中的精准位置与核心贯穿概念。
+2. **【🏛️ 建筑学视角 (Architecture & Construction)】**：把计算机系统类比为摩天大楼工程（地基与钢筋混凝土=数字逻辑与数学，水电管网与物业调度=操作系统与网络，空间动线=数据结构与算法，施工图纸与验收规范=形式化规约与软件工程）。
+3. **【✍️ 写小说视角 (Novel Writing & Storytelling)】**：把程序与计算思维类比为创作长篇小说（世界观设定集与语法规则=类型系统与形式语义，多线叙事时间线与防冲突=并发与时间序，大纲草稿与伏笔复用=抽象层次与模块化复用，删改润色=时空复杂度权衡）。
+4. **【🧭 三维破局行动】**：分别给出 Theory（想明白）、Abstraction（画出来）、Design（做出来）的一句话可落地建议。
+保持语言通俗、有洞察力、像顶尖大学导师在启发大一新生，控制在 350 字以内，排版清晰。`;
+
+    function appendMessage(role, htmlContent) {
+      const container = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'max-w-[85%] rounded-2xl rounded-tr-sm px-3 py-2 bg-blue-600 text-white shadow-sm'
+        : 'max-w-[95%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 space-y-2';
+
+      bubble.innerHTML = htmlContent;
+      wrapper.appendChild(bubble);
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      return bubble;
+    }
+
+    function generateMetaphorResponse(userText) {
+      const q = userText.toLowerCase();
+
+      // Match specific node ID if user asked about a node
+      const allNodes = [...CC1991_NODES, ...CS2023_AREAS];
+      const matchedNode = allNodes.find(n =>
+        q.includes(n.id.toLowerCase()) ||
+        q.includes(n.zh.toLowerCase()) ||
+        (n.code && q.includes(n.code.toLowerCase()) && q.length < 25)
+      );
+
+      if (q.includes('数字逻辑') || q.includes('离散') || q.includes('ar1') || q.includes('电路')) {
+        return `
+          <div class="font-semibold text-blue-600 dark:text-blue-400">📍 坐标：CC1991 [AR1 数字逻辑] → CS2023 [SF 系统基础] · 贯穿概念：抽象层次 & 时间序</div>
+          <div><strong>🏛️ 建筑学类比：</strong>你现在学的布尔代数和触发器，是摩天大楼地下的<strong>钢筋混凝土承重结构与时钟心跳泵</strong>。写业务代码像在 30 楼做室内软装，平时看不见地基；但一旦大楼出现共振（高并发死锁）或承重墙开裂（内存溢出/硬件缓存失效），只有懂力学和地基结构的人才知道怎么加固。</div>
+          <div><strong>✍️ 写小说类比：</strong>离散数学和逻辑门就像是<strong>语言文字最底层的“偏旁部首与语法公理”</strong>。你当然可以不研究文字学直接写网文，但只有理解了“因果逻辑的完备性”，你的故事线才不会出现前后矛盾的逻辑漏洞（Bug）。</div>
+          <div class="pt-1 border-t border-slate-200/60 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-400">
+            <strong>🧭 三维动作：</strong>Theory 用真值表检查分支完备性；Abstraction 画出信号时序波形图；Design 用 Logisim 亲手搭一个 4 位加法器。
+          </div>
+        `;
+      }
+
+      if (q.includes('锁') || q.includes('并发') || q.includes('os3') || q.includes('信号量') || q.includes('进程')) {
+        return `
+          <div class="font-semibold text-emerald-600 dark:text-emerald-400">📍 坐标：CC1991 [OS3 进程协调与同步] → CS2023 [PDC 并行与分布式] · 贯穿概念：时间序 & 一致性</div>
+          <div><strong>🏛️ 建筑学类比：</strong>一栋大楼里几千人同时上班，但<strong>电梯井和主水管只有几条（共享硬件资源）</strong>。锁和信号量就是大厦的<strong>“智能门禁与信号灯调度系统”</strong>——没有它，两个人同时挤进同一部电梯门就会卡死（数据竞争），或者你等我让路、我等你让路（死锁）。</div>
+          <div><strong>✍️ 写小说类比：</strong>单线程写代码像“第一人称单线日记”，而并发编程像<strong>《冰与火之歌》的多视角多线叙事</strong>。几个主角在不同地点同时推进剧情，却要在同一场婚礼上汇合；你必须用“时间锚点（同步原语）”对齐因果顺序，否则角色还没出生就已经阵亡了。</div>
+          <div class="pt-1 border-t border-slate-200/60 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-400">
+            <strong>🧭 三维动作：</strong>Theory 记住死锁四必要条件；Abstraction 画出线程交错状态转移图；Design 用互斥锁+条件变量写一个生产者-消费者队列。
+          </div>
+        `;
+      }
+
+      if (q.includes('思路') || q.includes('下手') || q.includes('mit') || q.includes('big picture')) {
+        return `
+          <div class="font-semibold text-amber-600 dark:text-amber-400">📍 坐标：MIT “The Big Picture” 闭环 · 贯穿概念：概念模型 & 抽象层次</div>
+          <div><strong>🏛️ 建筑学类比：</strong>你写不出代码，是因为你<strong>还没画设计图纸（计算模型），就直接拎着水泥桶上工地砌砖（敲语法）</strong>。建筑师动工前必须先确定承重框架（数据结构）和空间动线（算法策略），最后才选砖头材质（编程语言）。</div>
+          <div><strong>✍️ 写小说类比：</strong>作家卡文时从不死磕某一句华丽辞藻，而是先写<strong>“三幕式故事大纲”（Abstraction）</strong>：主角初始状态是什么？目标状态是什么？中间经过哪几步状态转移？先用最笨的流水账把故事讲通（穷举法），再删减冗余支线（算法优化）。</div>
+          <div class="pt-1 border-t border-slate-200/60 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-400">
+            <strong>🧭 三维动作：</strong>脱离键盘 10 分钟，在纸上写出“输入状态 → 变换规则 → 输出状态”，先写一个暴力穷举版跑通！
+          </div>
+        `;
+      }
+
+      if (q.includes('2023') || q.includes('变化') || q.includes('ai时代')) {
+        return `
+          <div class="font-semibold text-cyan-600 dark:text-cyan-400">📍 坐标：CC1991 (55 KUs) → CS2023 (18 KAs) 演进全景 · 贯穿概念：演进 & 权衡</div>
+          <div><strong>🏛️ 建筑学类比：</strong>从 1991 到 2023，力学定律（算法复杂度、存储层次、图灵机边界）一毫米都没变，但<strong>建筑高度从 10 层小楼变成了 800 米云端超级综合体</strong>！因此 CS2023 把“安防消防（SEC 信息安全）”、“多塔楼协同（PDC 分布式）”和“智能中枢（AI 人工智能）”从昔日的附属小房间，升格为了独立的核心支柱。</div>
+          <div><strong>✍️ 写小说类比：</strong>以前是作家一字一句手写（手写底层代码）；AI 时代你拥有了超级写作助手（Copilot/大模型），但它偶尔会胡说八道（幻觉）。你越需要成为<strong>“总编审与世界观架构师”</strong>——用形式化规约审查逻辑、用系统思维把控全局。</div>
+          <div class="pt-1 border-t border-slate-200/60 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-400">
+            <strong>🧭 三维动作：</strong>死磕“不变的底座”（AR/OS/AL/SF），把 AI 当作加速 Design 阶段的副驾驶，而不是跳过 Abstraction 思考的拐杖。
+          </div>
+        `;
+      }
+
+      if (matchedNode) {
+        const cNames = matchedNode.concepts.map(id => RECURRING_CONCEPTS.find(c => c.id === id)?.zh).filter(Boolean).join('、');
+        return `
+          <div class="font-semibold text-blue-600 dark:text-blue-400">📍 精准定位：[${matchedNode.id}] ${matchedNode.zh} · 贯穿暗线：${cNames}</div>
+          <div><strong>🏛️ 建筑学类比：</strong>在整座计算机大厦中，<strong>${matchedNode.zh}</strong>承担着“${matchedNode.design}”的工程职责。它的核心抽象图纸是：${matchedNode.abstraction}</div>
+          <div><strong>✍️ 写小说类比：</strong>如果把软件系统看作一部长篇巨著，这一单元解决的是“${matchedNode.summary}”。作者必须先确立严谨的设定规则（Theory：${matchedNode.theory}），才能保证整本书逻辑自洽、不崩人设。</div>
+          <div class="pt-1 border-t border-slate-200/60 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-400">
+            <strong>🧭 推荐路径：</strong>已为你同步锁定右侧详情卡，建议先看对应公开课的实验 Lab，亲手把模型搭出来！
+          </div>
+        `;
+      }
+
+      // General fallback synthesis using Architecture & Novel Writing
+      return `
+        <div class="font-semibold text-indigo-600 dark:text-indigo-400">📍 全景导航：用 CC1991 三维坐标系拆解你的问题</div>
+        <div><strong>🏛️ 建筑学类比：</strong>你提到的“${userText}”，在计算机工程里本质上是在处理<strong>“抽象层次（Levels of Abstraction）”与“工程权衡（Tradeoffs）”</strong>——就像盖楼时既要保证地基（数学与硬件）稳固，又要让水电管网（操作系统与网络）高效流通，不能为了装修漂亮而砸掉承重墙。</div>
+        <div><strong>✍️ 写小说类比：</strong>写程序和写小说一样，最怕“想到哪写到哪”。高手永远先定<strong>世界观公理（Theory）</strong>，再画<strong>分章大纲（Abstraction）</strong>，最后才落笔填词并反复删改润色（Design）。</div>
+        <div class="pt-1 border-t border-slate-200/60 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-400">
+          <strong>🧭 下一步建议：</strong>试着在左侧拓扑图中点击一个最相关的节点（如 <code>PL2 虚拟机</code>、<code>AL7 求解策略</code> 或 <code>CS23-SF 系统基础</code>），我们可以顺着它的上下游连线继续深挖！
+        </div>
+      `;
+    }
+
+    async function fetchGeminiMentorReply(userQuestion) {
+      const apiKey = ""; // Canvas runtime environment injects API key automatically when empty
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuestion }] }],
+        systemInstruction: {
+          parts: [{ text: SYSTEM_PROMPT_MENTOR }]
+        }
+      };
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) throw new Error('API fallback');
+      const result = await response.json();
+      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Empty response');
+
+      // Format markdown-like bold & line breaks safely
+      return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br/>');
+    }
+
+    async function sendUserMessage(text) {
+      if (!text.trim()) return;
+      appendMessage('user', text.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+
+      // Highlight matching node on topology if found
+      const allNodes = [...CC1991_NODES, ...CS2023_AREAS];
+      const hit = allNodes.find(n =>
+        text.toLowerCase().includes(n.id.toLowerCase()) ||
+        text.includes(n.zh)
+      );
+      if (hit) selectNode(hit.id);
+
+      const loadingBubble = appendMessage('assistant', '<span class="animate-pulse text-slate-400">🏛️✍️ 正在从建筑蓝图与小说叙事双重视角推演中...</span>');
+
+      try {
+        const aiHtml = await fetchGeminiMentorReply(text);
+        loadingBubble.innerHTML = aiHtml;
+      } catch (e) {
+        // Seamless rich pedagogical fallback engine
+        loadingBubble.innerHTML = generateMetaphorResponse(text);
+      }
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const val = input.value;
+      input.value = '';
+      sendUserMessage(val);
+    }
+
+    function askStarter(question) {
+      sendUserMessage(question);
+    }
+
+    function askAboutNode(nodeId) {
+      const allNodes = [...CC1991_NODES, ...CS2023_AREAS];
+      const node = allNodes.find(n => n.id === nodeId);
+      if (!node) return;
+      sendUserMessage(`请用建筑学和写小说的类比，帮我讲透 [${node.id}] ${node.zh} (${node.en}) 的底层设计理念！`);
+    }
+
+    // =========================================================================
+    // 5. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      buildGraphData();
+    });
+
+    window.onload = function () {
+      renderConceptPills();
+      renderInspector();
+      renderMitCompass();
+      resizeCanvas();
+      buildGraphData();
+
+      appendMessage('assistant', `
+        <div class="font-semibold text-blue-600 dark:text-blue-400">👋 你好！我是你的计算机课程理念导航 Agent</div>
+        <div>大学计算机四年有 <strong>55 个核心知识单元 (CC1991)</strong> 和 <strong>18 个现代领域 (CS2023)</strong>，单独看像天书，连起来却是一部严密的史诗。</div>
+        <div>你可以点击左侧任意节点，或者直接问我你的困惑——我会用<strong>「🏛️ 盖摩天大楼」</strong>和<strong>「✍️ 写长篇小说」</strong>两种直觉帮你打通任督二脉！</div>
+      `);
+    };
+  </script>
+</body>
+</html>
